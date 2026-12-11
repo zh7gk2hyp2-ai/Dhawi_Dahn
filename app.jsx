@@ -2775,22 +2775,23 @@ function App(){
         };
         const meta=TAB_META[tab]||TAB_META.home;
         return <>
-          <div style={{padding:"18px 18px 10px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px"}}>
+          <a href="#main" className="skip-link">تخطّ إلى المحتوى</a>
+          <header className="app-header" style={{padding:"14px 18px 10px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px"}}>
             <Logo size={32}/>
             <div style={{flex:1,textAlign:"center"}}>
-              <div style={{fontFamily:"'Cormorant Garamond','Georgia',serif",fontStyle:"italic",fontWeight:300,fontSize:"1.50rem",letterSpacing:"0.04em",color:"#8A6A1E",lineHeight:1.1}}>Dhawi Oud</div>
+              <h1 className="app-title" aria-label="معمل ضاوي عود">Dhawi Oud</h1>
               <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:"5px",marginTop:"3px"}}>
                 <Icon name={meta.icon} size={12} style={{color:meta.color}}/>
                 <span style={{fontSize:"0.56rem",color:meta.color,letterSpacing:"0.40em",textTransform:"uppercase",fontFamily:"'IBM Plex Mono',monospace",fontWeight:600,transition:"color 0.3s"}}>{meta.label}</span>
               </div>
             </div>
             <button onClick={()=>{setTab("heritage");setSelectedRecipe(null);setSelectedCustomer(null);setShowCustomerStore(false);setCatalogView(null);}} aria-label="الإعدادات · الذكاء الاصطناعي · النسخ الاحتياطي" title="الإعدادات والذكاء الاصطناعي" style={{width:44,height:44,borderRadius:"50%",border:`1px solid ${tab==="heritage"?"#8A6A1E":"rgba(138,106,30,0.3)"}`,background:tab==="heritage"?"rgba(138,106,30,0.10)":"transparent",color:"#8A6A1E",fontSize:"1rem",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,padding:0}}><Icon name="gear" size={19}/></button>
-          </div>
+          </header>
           <div style={{margin:"0 18px 4px",height:"1px",background:`linear-gradient(90deg,transparent,${meta.color},transparent)`,transition:"background 0.35s ease"}}/>
         </>;
       })()}
 
-      <div style={{padding:"0 14px",maxWidth:"480px",margin:"0 auto"}}>
+      <main id="main" className="app-main" style={{padding:"0 14px"}}>
 
         {/* ══════════════ HOME DASHBOARD ══════════════ */}
         {tab==="home"&&(()=>{
@@ -2798,14 +2799,17 @@ function App(){
           const agingBatches=prodLog.filter(e=>!e.sold&&e.readyDate&&daysLeft(e.readyDate)>0).sort((a,b)=>daysLeft(a.readyDate)-daysLeft(b.readyDate));
           const goTab=(t)=>{setTab(t);setSelectedRecipe(null);setCatalogView(null);setQrRecipe(null);setShowAddIng(false);setShowAddRec(false);setShowCompare(false);setShowMixer(false);setSelectedCustomer(null);setShowAddCust(false);setShowShopList(false);setShowSupplierCmp(false);setShowExpiryCalendar(false);setShowRating(false);setShowAIGen(false);setShowAIAnalysis(false);setShowDilution(false);setShowAIStudio(false);};
           const totalProfit=totalRevenue-totalCostOfSold;
-          return <div className="fade">
+          const todayAr=new Date().toLocaleDateString("ar-SA",{weekday:"long",day:"numeric",month:"long"});
+          return <div className="fade home-grid">
             {/* ── Hero Revenue Card ── */}
             <div className="rev-hero" style={{marginBottom:"12px"}}>
               <video className="rev-hero-film" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" ref={el=>{if(el){el.muted=true;const p=el.play();p&&p.catch(()=>{});}}}>
                 <source src="media/hero_lab.mp4" type="video/mp4"/>
               </video>
               <div className="rev-hero-veil" aria-hidden="true"></div>
-              <div style={{fontSize:"0.56rem",color:"rgba(201,168,76,0.50)",letterSpacing:"0.6em",textTransform:"uppercase",fontFamily:"'IBM Plex Mono',monospace",marginBottom:"10px"}}>DHAWI OUD · LAB DASHBOARD</div>
+              <div className="hero-eyebrow">DHAWI OUD · PRIVATE ATELIER</div>
+              <h2 className="hero-title">معمل دهن العود</h2>
+              <div className="hero-sub">{todayAr} · {recipes.length} وصفة · {prodLog.filter(e=>!e.sold).length} دفعة في التعتيق</div>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",marginBottom:"14px"}}>
                 <div>
                   <div style={{fontSize:"0.65rem",color:"rgba(201,168,76,0.45)",marginBottom:"3px"}}>إجمالي الإيرادات</div>
@@ -3201,7 +3205,7 @@ function App(){
                   <div style={{height:"100%",borderRadius:"4px",width:`${pct}%`,background:pct>50?"linear-gradient(90deg,#4A8A30,#5AA840)":pct>20?"linear-gradient(90deg,#C9A84C,#E8C460)":"linear-gradient(90deg,#8A2020,#C04040)",transition:"width 0.5s ease"}}/>
                 </div>
                 <button onClick={()=>updateStock(ing.id,-5)} style={{background:"rgba(170,40,40,0.14)",border:"1px solid rgba(180,50,50,0.28)",color:"#C06868",width:"28px",height:"28px",borderRadius:"50%",cursor:"pointer",fontSize:"1rem",lineHeight:"1",display:"flex",alignItems:"center",justifyContent:"center"}}>−</button>
-                <input type="number" value={ing.stock} onChange={e=>setStock(ing.id,+e.target.value)} className="mono" style={{width:"52px",textAlign:"center",background:"rgba(201,168,76,0.10)",border:"1px solid rgba(201,168,76,0.35)",borderRadius:"9px",color:"#C9A84C",fontSize:"0.78rem",padding:"5px",fontWeight:700}}/>
+                <input type="number" aria-label={"رصيد "+ing.name} value={ing.stock} onChange={e=>setStock(ing.id,+e.target.value)} className="mono" style={{width:"52px",textAlign:"center",background:"rgba(201,168,76,0.10)",border:"1px solid rgba(201,168,76,0.35)",borderRadius:"9px",color:"#C9A84C",fontSize:"0.78rem",padding:"5px",fontWeight:700}}/>
                 <button onClick={()=>updateStock(ing.id,5)} style={{background:"rgba(60,130,60,0.14)",border:"1px solid rgba(70,150,70,0.28)",color:"#68B068",width:"28px",height:"28px",borderRadius:"50%",cursor:"pointer",fontSize:"1rem",lineHeight:"1",display:"flex",alignItems:"center",justifyContent:"center"}}>+</button>
               </div>
             </div>);
@@ -3381,7 +3385,7 @@ function App(){
         </div>}
 
         {/* ══════════════ RECIPES ══════════════ */}
-        {tab==="recipes"&&!selectedRecipe&&!showAddRec&&!showCompare&&!showMixer&&<div className="fade">
+        {tab==="recipes"&&!selectedRecipe&&!showAddRec&&!showCompare&&!showMixer&&<div className="fade recipes-cols">
 
           {/* ── DASHBOARD ───────────────────────────────────── */}
           {!catalogMode&&!showCustomerStore&&(()=>{
@@ -3967,7 +3971,7 @@ function App(){
                 {r.perfumer&&<span style={{fontSize:"0.58rem",color:"rgba(201,168,76,0.42)",fontFamily:"'Cormorant Garamond',serif",fontStyle:"italic"}}>العطار: {r.perfumer}</span>}
               </div>}
               <div className="g-line" style={{maxWidth:"100px",margin:"8px auto"}}/>
-              {r.story&&<p style={{fontSize:"0.80rem",color:"rgba(232,210,160,0.80)",lineHeight:"1.85",fontFamily:"'Cormorant Garamond',serif",fontStyle:"italic",marginBottom:"10px",padding:"0 6px"}}>{r.story}</p>}
+              {r.story&&<details className="story-dt"><summary className="story-sum">القصة</summary><p style={{fontSize:"0.80rem",color:"rgba(232,210,160,0.80)",lineHeight:"1.85",fontFamily:"'Cormorant Garamond',serif",fontStyle:"italic",marginBottom:"10px",padding:"0 6px"}}>{r.story}</p></details>}
               <p style={{fontSize:"0.74rem",color:"#A88858",lineHeight:"1.75",opacity:r.story?0.6:1}}>{r.desc}</p>
               {/* ── Scent Pyramid ── */}
               {(()=>{
@@ -4021,7 +4025,7 @@ function App(){
                   {["ml50","ml100"].map(b=>(<button key={b} onClick={()=>setBatchUnit(b)} style={{background:batchUnit===b?"rgba(80,120,200,0.7)":"rgba(80,120,200,0.08)",border:`1px solid ${batchUnit===b?"rgba(80,120,200,0.8)":"rgba(80,120,200,0.25)"}`,color:batchUnit===b?"#fff":"rgba(120,160,230,0.65)",padding:"5px 10px",borderRadius:"20px",cursor:"pointer",fontSize:"0.75rem",fontWeight:"600"}}>{BATCH_NAME[b]}</button>))}
                   <span style={{display:"inline-flex",alignItems:"center",gap:"4px",background:batchUnit==="custom"?"rgba(80,120,200,0.7)":"rgba(80,120,200,0.08)",border:`1px solid ${batchUnit==="custom"?"rgba(80,120,200,0.8)":"rgba(80,120,200,0.25)"}`,borderRadius:"20px",padding:"2px 6px 2px 10px"}}>
                     <button onClick={()=>setBatchUnit("custom")} style={{background:"none",border:"none",color:batchUnit==="custom"?"#fff":"rgba(120,160,230,0.75)",cursor:"pointer",fontSize:"0.75rem",fontWeight:"600",padding:"3px 0"}}>مخصص</button>
-                    <input type="number" inputMode="decimal" min="0.5" step="0.5" value={customMl} onFocus={()=>setBatchUnit("custom")} onChange={ev=>{setCustomMl(ev.target.value===""?"":+ev.target.value);setBatchUnit("custom");}} style={{width:"46px",textAlign:"center",fontSize:"0.75rem",padding:"3px 4px",borderRadius:"12px",border:"1px solid rgba(80,120,200,0.35)",background:"#FFFEFB",color:"#1A1208"}}/>
+                    <input type="number" aria-label="حجم دفعة مخصص بالمل" inputMode="decimal" min="0.5" step="0.5" value={customMl} onFocus={()=>setBatchUnit("custom")} onChange={ev=>{setCustomMl(ev.target.value===""?"":+ev.target.value);setBatchUnit("custom");}} style={{width:"46px",textAlign:"center",fontSize:"0.75rem",padding:"3px 4px",borderRadius:"12px",border:"1px solid rgba(80,120,200,0.35)",background:"#FFFEFB",color:"#1A1208"}}/>
                     <span style={{fontSize:"0.62rem",color:batchUnit==="custom"?"#fff":"rgba(120,160,230,0.75)"}}>مل</span>
                   </span>
                 </div>
@@ -4128,12 +4132,12 @@ function App(){
               </div>
               <div style={{display:"flex",alignItems:"center",gap:"8px",marginBottom:"8px",padding:"10px",background:"rgba(0,0,0,0.05)",borderRadius:"12px",border:"1px solid rgba(201,168,76,0.10)"}}>
                 <span style={{fontSize:"0.75rem",color:"#8A6830",whiteSpace:"nowrap"}}>هامش الربح:</span>
-                <input type="range" min="1.5" max="6" step="0.5" value={profitMult} onChange={e=>setProfitMult(+e.target.value)} style={{flex:1,accentColor:"#C9A84C"}}/>
+                <input type="range" aria-label="هامش الربح" min="1.5" max="6" step="0.5" value={profitMult} onChange={e=>setProfitMult(+e.target.value)} style={{flex:1,accentColor:"#C9A84C"}}/>
                 <span className="mono" style={{color:"#C9A84C",fontWeight:"600",fontSize:"0.88rem",minWidth:"32px"}}>×{profitMult}</span>
               </div>
               <div style={{display:"flex",alignItems:"center",gap:"8px",marginBottom:"10px",padding:"10px",background:"rgba(0,0,0,0.05)",borderRadius:"12px",border:"1px solid rgba(201,168,76,0.10)"}}>
                 <span style={{fontSize:"0.75rem",color:"#8A6830",whiteSpace:"nowrap"}}>💼 تغليف/قارورة (للوحدة):</span>
-                <input type="number" inputMode="decimal" min="0" step="0.5" value={pkgCost} onChange={e=>setPkgCost(e.target.value===""?0:+e.target.value)} className="inp" style={{flex:1,textAlign:"center",fontSize:"0.9rem",padding:"6px"}}/>
+                <input type="number" aria-label="تكلفة التغليف للوحدة" inputMode="decimal" min="0" step="0.5" value={pkgCost} onChange={e=>setPkgCost(e.target.value===""?0:+e.target.value)} className="inp" style={{flex:1,textAlign:"center",fontSize:"0.9rem",padding:"6px"}}/>
                 <span style={{fontSize:"0.72rem",color:"#8A6830"}}>ر</span>
               </div>
               <div style={{textAlign:"center",fontSize:"0.68rem",color:"#8A6830",marginBottom:"10px"}}>التكلفة الكاملة (خام + تغليف): <b style={{color:"#C9A84C"}}>{fullCost.toFixed(1)} ر</b> · الهامش الصافي: <b style={{color:marginPct>=50?"#68B068":marginPct>=30?"#C9A84C":"#E08080"}}>{marginPct}%</b></div>
@@ -4249,7 +4253,7 @@ function App(){
               const sc2=recipeScale(r);
               const missing=r.ing.filter(([id,a])=>{const ing=getIng(id);return !ing||ing.stock<a*sc2;});
               const missingTxt=missing.map(([id,a])=>{const ing=getIng(id);const need=(a*sc2).toFixed(2);return `${ing?.name||id}: يحتاج ${need} ${ing?.unit||""}`}).join("\n");
-              return <div style={{background:"rgba(200,60,60,0.08)",border:"1px solid rgba(200,60,60,0.25)",borderRadius:"10px",padding:"10px 12px",marginTop:"12px"}}>
+              return <div data-missing-box="1" style={{background:"rgba(200,60,60,0.08)",border:"1px solid rgba(200,60,60,0.25)",borderRadius:"10px",padding:"10px 12px",marginTop:"12px"}}>
                 <div style={{fontSize:"0.72rem",color:"#e08080",fontWeight:"700",marginBottom:"6px"}}>⚠️ مكونات ناقصة ({missing.length})</div>
                 {missing.slice(0,3).map(([id,a])=>{const ing=getIng(id);const need=(a*sc2).toFixed(2);const have=ing?ing.stock:0;return <div key={id} style={{fontSize:"0.7rem",color:"#8A6A1E",marginBottom:"2px"}}>• {ing?.name||id}: متوفر {have} / يحتاج {need} {ing?.unit||""}</div>;})}
                 {missing.length>3&&<div style={{fontSize:"0.68rem",color:"#8A6A1E"}}>+ {missing.length-3} أخرى</div>}
@@ -4280,6 +4284,13 @@ function App(){
             </div>
             {canMake(r)&&<textarea className="inp" placeholder="📝 ملاحظة للدفعة (اختياري)..." value={batchNote} onChange={e=>setBatchNote(e.target.value)} rows={2} style={{marginTop:"12px",resize:"none",fontSize:"0.78rem"}}/>}
             <button onClick={()=>{produce(r);resetLabTimer();}} disabled={!canMake(r)} style={{width:"100%",marginTop:"8px",padding:"13px",background:canMake(r)?"linear-gradient(135deg,#2d6a1b,#1a4010)":"rgba(26,18,8,0.08)",border:`1px solid ${canMake(r)?"#5aD420":"rgba(26,18,8,0.12)"}`,color:canMake(r)?"#a0ff60":"#5a3a10",borderRadius:"12px",cursor:canMake(r)?"pointer":"not-allowed",fontSize:"0.95rem",fontWeight:"700"}}>🏭 أنتج وخصم من المخزون</button>
+            <div className="sticky-spacer" aria-hidden="true"/>
+            <div className="sticky-cta" role="region" aria-label="الإجراء الرئيسي">
+              <div className="sticky-cta-meta"><b>{r.icon} {r.name}</b><span>{BATCH_NAME[activeBU]} · {cost.toFixed(1)} ر · {canMake(r)?"المخزون يكفي":"مكوّنات ناقصة"}</span></div>
+              {canMake(r)
+                ? <button className="btn-gold sticky-cta-btn" onClick={()=>{produce(r);resetLabTimer();window.scrollTo({top:0,behavior:"smooth"});}}>🏭 أنتج الدفعة</button>
+                : <button className="btn-ghost sticky-cta-btn" style={{color:"#FBF3E0",borderColor:"rgba(232,200,112,0.45)"}} onClick={()=>{const el=document.querySelector('[data-missing-box]');if(el)el.scrollIntoView({behavior:"smooth",block:"center"});}}>عرض الناقص</button>}
+            </div>
           </div>;
         })()}
 
@@ -4815,7 +4826,7 @@ function App(){
           </div>}
         </div>}
 
-      </div>
+      </main>
 
       {/* ── dilution calculator ── */}
       {showDilution&&<div className="modal-overlay" onClick={e=>{if(e.target.className==="modal-overlay")setShowDilution(false);}}>
@@ -5221,7 +5232,7 @@ function App(){
           show(cogs>0?`✅ تمت المعالجة — خُصم المخزون (تكلفة ${cogs.toFixed(0)} ر) ودخلت الإيراد`:"✅ تمت المعالجة ودخلت الإيراد");
         };
         const deleteOrder=(id)=>{const upd=storeOrders.filter(o=>o.id!==id);setStoreOrders(upd);try{localStorage.setItem('dw_agency_orders',JSON.stringify(upd))}catch(e){}};
-        return(<div className="fade" style={{padding:"14px 14px 100px"}}>
+        return(<div className="fade app-main orders-main" style={{padding:"14px 14px 100px"}}>
           <div className="section-hdr">
             <div className="section-hdr-bar"/>
             <span style={{fontWeight:800,fontSize:"1.05rem"}}>📦 طلبات المتجر</span>
@@ -5271,7 +5282,7 @@ function App(){
       {/* hidden file input — always mounted so importRef works from any tab */}
       <input ref={importRef} type="file" accept=".json" style={{display:"none"}} onChange={importData}/>
 
-      <div className="bottom-nav">
+      <nav className="bottom-nav" aria-label="التنقل الرئيسي">
         {(()=>{
           const newOrdersCount=storeOrders.filter(o=>o.status==='new').length;
           return[
@@ -5282,7 +5293,7 @@ function App(){
           {id:"orders",icon:"box",label:"الطلبات",badge:newOrdersCount},
           {id:"stats",icon:"chart",label:"إحصائيات"},
         ].map(t=>(
-          <button key={t.id} onClick={()=>{setTab(t.id);setSelectedRecipe(null);setCatalogView(null);setQrRecipe(null);setShowAddIng(false);setShowAddRec(false);setShowCompare(false);setShowMixer(false);setSelectedCustomer(null);setShowAddCust(false);setShowShopList(false);setShowSupplierCmp(false);setShowExpiryCalendar(false);setShowRating(false);setShowAIGen(false);setShowAIAnalysis(false);setShowDilution(false);setEditRecipe(null);setShowCustomerStore(false);setShowCart(false);setShowRoadmap(false);}} className={`nav-btn ${tab===t.id?"active":""}`}>
+          <button key={t.id} onClick={()=>{setTab(t.id);setSelectedRecipe(null);setCatalogView(null);setQrRecipe(null);setShowAddIng(false);setShowAddRec(false);setShowCompare(false);setShowMixer(false);setSelectedCustomer(null);setShowAddCust(false);setShowShopList(false);setShowSupplierCmp(false);setShowExpiryCalendar(false);setShowRating(false);setShowAIGen(false);setShowAIAnalysis(false);setShowDilution(false);setEditRecipe(null);setShowCustomerStore(false);setShowCart(false);setShowRoadmap(false);}} className={`nav-btn ${tab===t.id?"active":""}`} aria-current={tab===t.id?"page":undefined}>
             <span className="nav-icon" style={{position:"relative"}}>
               <Icon name={t.icon} size={22}/>
               {t.badge>0&&<span style={{position:"absolute",top:-5,right:-5,background:"#C03030",color:"#1A1208",borderRadius:"50%",width:15,height:15,fontSize:"0.56rem",fontWeight:900,display:"flex",alignItems:"center",justifyContent:"center"}}>{t.badge}</span>}
@@ -5292,8 +5303,8 @@ function App(){
           </button>
         ))
         })()}
-        <button onClick={()=>setDarkMode(d=>!d)} style={{background:darkMode?"rgba(201,168,76,0.14)":"rgba(26,18,8,0.05)",border:"1px solid rgba(201,168,76,0.18)",borderRadius:"50%",width:"34px",height:"34px",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:"0.9rem",flexShrink:0,transition:"all 0.25s"}}><Icon name={darkMode?"sun":"moon"} size={17} style={{color:darkMode?"#E8C870":"#8A6A1E"}}/></button>
-      </div>
+        <button onClick={()=>setDarkMode(d=>!d)} aria-label={darkMode?"الوضع الفاتح":"الوضع الداكن"} aria-pressed={darkMode} style={{background:darkMode?"rgba(201,168,76,0.14)":"rgba(26,18,8,0.05)",border:"1px solid rgba(201,168,76,0.18)",borderRadius:"50%",width:"44px",height:"44px",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:"0.9rem",flexShrink:0,transition:"all 0.25s"}}><Icon name={darkMode?"sun":"moon"} size={17} style={{color:darkMode?"#E8C870":"#8A6A1E"}}/></button>
+      </nav>
     </div>
   );
 }
