@@ -1242,7 +1242,7 @@ const INVENTORY_REMOVE_VERSION="ir_10";
 const INVENTORY_REMOVE=["oud_mayor","oud_earthy"];
 // oud_mayor مكرّر لـmaracuja | oud_earthy: عيّنة معطوبة من شرفان — نوتة برازية
 // lux_hindi_sweety أُعيد: المالك يملكه (100 مل) — rec_90
-const INVENTORY_ADD_VERSION="ia_11";
+const INVENTORY_ADD_VERSION="ia_12";
 const INVENTORY_ADD_ITEMS=[
   {id:"ipa",name:"Isopropyl Alcohol 99.9% (إيزوبروبيل — للتعقيم والتنظيف ⚠️ ليس كحول عطور)",brand:"محلي",cat:"حامل",price:30,qty:500,unit:"مل"},
   // كحول عطري (إيثانول) لبخاخات العطر النسائية — للبشرة (بديل IPA غير المناسب للجلد) | stock 0 = يُشترى قبل التصنيع
@@ -1290,6 +1290,8 @@ const INVENTORY_ADD_ITEMS=[
   {id:"citronellol",name:"Citronellol (سيترونيلول — جسم ورد الطائف)",brand:"محلي",cat:"زهري",price:0,qty:0,unit:"مل"},
   {id:"geraniol",name:"Geraniol (جيرانيول — ورد أخضر عطري)",brand:"محلي",cat:"زهري",price:0,qty:0,unit:"مل"},
   {id:"nerol",name:"Nerol (نيرول — ورد منعش خفيف)",brand:"محلي",cat:"زهري",price:0,qty:0,unit:"مل"},
+  // ia_12: محلول حضّره المالك 2026-12-11 — كشميران (Bulkaroma «Soft Musky Wood» IFF) 50٪ في DPG — 10 مل افتراضياً، عدّل الكمية إن اختلفت
+  {id:"sol_cashmeran_50",name:"محلول 50٪ — Cashmeran في DPG (مسك بولكاروما Soft Musky Wood · IFF) — 1 مل = 0.5 جم كشميران",brand:"صناعتي",cat:"محلول",price:6.5,qty:10,unit:"مل",ship:0,parent:"cashmeran",conc:50},
 ];
 function applyInventoryAdd(inv){
   if(lsGet("dw_ia_ver","")===INVENTORY_ADD_VERSION)return inv;
@@ -1519,6 +1521,15 @@ function applyDahnStock100(inv){
   if(lsGet("dw_ds_ver","")===DAHN_STOCK_VERSION)return inv;
   const out=inv.map(i=>DAHN_STOCK_100.includes(i.id)?{...i,stock:100}:i);
   lsSet("dw_ds_ver",DAHN_STOCK_VERSION);
+  return out;
+}
+// sd_01: خصم مواد محلول الكشميران 50٪ (5 جم كشميران + 5 مل DPG) الذي حضّره المالك يدوياً
+const SOL_DEDUCT_VERSION="sd_01";
+function applySolutionDeduct(inv){
+  if(lsGet("dw_sd_ver","")===SOL_DEDUCT_VERSION)return inv;
+  const take={cashmeran:5,dpg:5};
+  const out=inv.map(i=>take[i.id]?{...i,stock:Math.max(0,+(i.stock-take[i.id]).toFixed(2))}:i);
+  lsSet("dw_sd_ver",SOL_DEDUCT_VERSION);
   return out;
 }
 function applyOudQtyFix(inv){
@@ -1800,7 +1811,7 @@ function App(){
   const [logged,setLogged]=useState(false);
   const [pin,setPin]=useState("");
   const [tab,setTab]=useState("home");
-  const [inv,setInv]=useState(()=>[applyPendingPurchases,applyStockFix,applyExtraStock,applyRecipeDeduct,applyInventoryAdd,applyInventoryRemove,applyNameFix,applyOudXxFix,applyStockSnapshot,applyRestock,applyOudQtyFix,applyBrandFix,applyDahnStock100].reduce((acc,fn)=>fn(acc),lsGet("dw_inv",buildInv())));
+  const [inv,setInv]=useState(()=>[applyPendingPurchases,applyStockFix,applyExtraStock,applyRecipeDeduct,applyInventoryAdd,applyInventoryRemove,applyNameFix,applyOudXxFix,applyStockSnapshot,applyRestock,applyOudQtyFix,applyBrandFix,applyDahnStock100,applySolutionDeduct].reduce((acc,fn)=>fn(acc),lsGet("dw_inv",buildInv())));
   const [recipes,setRecipes]=useState(()=>applyPriceOverride(repairRecipes(applyRecipeCleanup(applyPendingRecipes(lsGet("dw_recipes",INITIAL_RECIPES))))));
   const [prodLog,setProdLog]=useState(()=>lsGet("dw_prodlog",[]));
   const [purchases,setPurchases]=useState(()=>lsGet("dw_purchases",[]));
